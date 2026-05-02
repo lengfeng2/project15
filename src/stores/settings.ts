@@ -109,7 +109,7 @@ export const useSettingsStore = defineStore('settings', () => {
     Object.assign(settings, defaultSettings)
     
     try {
-      await browser.storage.local.set(defaultSettings)
+      await browser.storage.local.set(defaultSettings as unknown as Record<string, unknown>)
       applySettings()
       console.log('设置已重置为默认值')
     } catch (error) {

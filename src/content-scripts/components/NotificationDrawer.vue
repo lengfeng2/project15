@@ -5,7 +5,6 @@ import {
   NDrawerContent, 
   NList, 
   NListItem, 
-  NListItemMeta, 
   NAvatar, 
   NButton,
   NIcon,
@@ -23,7 +22,6 @@ const showDrawer = ref(false)
 const activeTab = ref('all')
 const unreadCount = ref(3)
 
-// 模拟通知数据
 const notifications = ref([
   {
     id: 1,
@@ -71,7 +69,6 @@ const notifications = ref([
   }
 ])
 
-// 标签选项
 const tabs = [
   { key: 'all', label: '全部', icon: BellOutlined },
   { key: 'reply', label: '回复', icon: MessageOutlined },
@@ -79,7 +76,6 @@ const tabs = [
   { key: 'follow', label: '关注', icon: UserAddOutlined }
 ]
 
-// 过滤后的通知
 const filteredNotifications = computed(() => {
   if (activeTab.value === 'all') {
     return notifications.value
@@ -87,22 +83,18 @@ const filteredNotifications = computed(() => {
   return notifications.value.filter(n => n.type === activeTab.value)
 })
 
-// 未读数量计算
 const calculateUnread = () => {
   unreadCount.value = notifications.value.filter(n => !n.read).length
 }
 
-// 打开抽屉
 function openDrawer() {
   showDrawer.value = true
 }
 
-// 关闭抽屉
 function closeDrawer() {
   showDrawer.value = false
 }
 
-// 标记为已读
 function markAsRead(id: number) {
   const notification = notifications.value.find(n => n.id === id)
   if (notification && !notification.read) {
@@ -112,7 +104,6 @@ function markAsRead(id: number) {
   }
 }
 
-// 标记全部已读
 function markAllAsRead() {
   notifications.value.forEach(n => {
     n.read = true
@@ -121,17 +112,14 @@ function markAllAsRead() {
   message.success('已全部标记为已读')
 }
 
-// 处理通知点击
 function handleNotificationClick(notification: any) {
   markAsRead(notification.id)
   
-  // 根据类型跳转
   if (notification.videoTitle) {
-    message.info(`正在跳转到: ${notification.videoTitle}`)
+    message.info('正在跳转到: ' + notification.videoTitle)
   }
 }
 
-// 获取类型图标
 function getTypeIcon(type: string) {
   const icons: Record<string, any> = {
     reply: MessageOutlined,
@@ -142,9 +130,9 @@ function getTypeIcon(type: string) {
   return icons[type] || BellOutlined
 }
 
-// 监听打开抽屉的事件
 function handleOpenEvent(event: Event) {
-  if ((event as CustomEvent).detail?.type === 'notification') {
+  const customEvent = event as CustomEvent
+  if (customEvent.detail?.type === 'notification') {
     openDrawer()
   }
 }
@@ -161,7 +149,6 @@ onUnmounted(() => {
 
 <template>
   <div class="notification-drawer">
-    <!-- 通知按钮（显示在导航栏） -->
     <div class="notification-trigger" style="display: none;">
       <NBadge :value="unreadCount" :show-zero="false">
         <NButton quaternary circle @click="openDrawer">
@@ -172,7 +159,6 @@ onUnmounted(() => {
       </NBadge>
     </div>
     
-    <!-- 通知抽屉 -->
     <NDrawer
       v-model:show="showDrawer"
       placement="right"
@@ -180,7 +166,6 @@ onUnmounted(() => {
       :mask-closable="true"
     >
       <NDrawerContent title="通知中心" :closable="true">
-        <!-- 标签切换 -->
         <div class="tabs flex gap-2 mb-4 pb-4 border-b border-[var(--border-color)]">
           <NButton
             v-for="tab in tabs"
@@ -203,7 +188,6 @@ onUnmounted(() => {
           </NButton>
         </div>
         
-        <!-- 操作栏 -->
         <div class="actions flex justify-between items-center mb-4">
           <span class="text-[var(--text-secondary)] text-sm">
             共 {{ filteredNotifications.length }} 条通知
@@ -219,7 +203,6 @@ onUnmounted(() => {
           </NButton>
         </div>
         
-        <!-- 通知列表 -->
         <div class="notification-list overflow-y-auto" style="max-height: calc(100vh - 200px);">
           <NList v-if="filteredNotifications.length > 0" bordered>
             <NListItem
@@ -233,34 +216,35 @@ onUnmounted(() => {
                 <NAvatar :src="notification.avatar" round />
               </template>
               
-              <NListItemMeta
-                :title="notification.title"
-                :description="notification.content || notification.videoTitle || ''"
-              >
-                <template #avatar>
-                  <NIcon 
-                    :size="14" 
-                    class="text-[var(--text-secondary)]"
-                    :class="{ 'text-[var(--primary-color)]': !notification.read }"
-                  >
-                    <component :is="getTypeIcon(notification.type)" />
-                  </NIcon>
-                </template>
-                <template #suffix>
+              <div class="flex-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-medium">{{ notification.title }}</span>
                   <span class="text-[var(--text-secondary)] text-xs">
                     {{ notification.time }}
                   </span>
-                  <NBadge 
-                    v-if="!notification.read" 
-                    :dot="true" 
-                    class="ml-2"
-                  />
-                </template>
-              </NListItemMeta>
+                </div>
+                <div class="flex items-center justify-between mt-1">
+                  <span class="text-sm text-[var(--text-secondary)]">
+                    {{ notification.content || notification.videoTitle || '' }}
+                  </span>
+                  <div class="flex items-center gap-1">
+                    <NIcon 
+                      :size="14" 
+                      class="text-[var(--text-secondary)]"
+                      :class="{ 'text-[var(--primary-color)]': !notification.read }"
+                    >
+                      <component :is="getTypeIcon(notification.type)" />
+                    </NIcon>
+                    <NBadge 
+                      v-if="!notification.read" 
+                      :dot="true" 
+                    />
+                  </div>
+                </div>
+              </div>
             </NListItem>
           </NList>
           
-          <!-- 空状态 -->
           <NEmpty 
             v-else 
             description="暂无通知"
@@ -294,7 +278,6 @@ onUnmounted(() => {
   border-bottom: none;
 }
 
-/* 滚动条样式 */
 ::-webkit-scrollbar {
   width: 6px;
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch, onMounted } from 'vue'
+import { ref, onMounted, h } from 'vue'
 import { 
   NLayout,
   NLayoutSider,
@@ -19,10 +19,8 @@ import {
 } from 'naive-ui'
 import { 
   SettingOutlined, 
-  PaletteOutlined, 
-  LayoutOutlined, 
+  StarOutlined, 
   VideoCameraOutlined,
-  BellOutlined,
   InfoOutlined,
   CheckOutlined,
   ReloadOutlined
@@ -36,48 +34,43 @@ const message = useMessage()
 
 const activeKey = ref('general')
 
-// 临时设置状态
 const tempSettings = ref({ ...settingsStore.settings })
 
-// 菜单选项
 const menuOptions = [
   {
     label: '常规设置',
     key: 'general',
-    icon: () => SettingOutlined
+    icon: () => h(NIcon, null, { default: () => h(SettingOutlined) })
   },
   {
     label: '推荐设置',
     key: 'recommendation',
-    icon: () => VideoCameraOutlined
+    icon: () => h(NIcon, null, { default: () => h(VideoCameraOutlined) })
   },
   {
     label: '外观设置',
     key: 'appearance',
-    icon: () => PaletteOutlined
+    icon: () => h(NIcon, null, { default: () => h(StarOutlined) })
   },
   {
     label: '关于',
     key: 'about',
-    icon: () => InfoOutlined
+    icon: () => h(NIcon, null, { default: () => h(InfoOutlined) })
   }
 ]
 
-// 主题选项
 const themeOptions = [
   { label: '浅色模式', value: 'light' },
   { label: '暗色模式', value: 'dark' },
   { label: '跟随系统', value: 'auto' }
 ]
 
-// 显示密度选项
 const densityOptions = [
   { label: '紧凑', value: 'compact' },
   { label: '舒适', value: 'comfortable' },
   { label: '宽松', value: 'spacious' }
 ]
 
-// 字体选项
 const fontOptions = [
   { label: '系统默认', value: 'system-ui, -apple-system, sans-serif' },
   { label: '微软雅黑', value: '"Microsoft YaHei", sans-serif' },
@@ -85,29 +78,24 @@ const fontOptions = [
   { label: '苹方', value: '"PingFang SC", sans-serif' }
 ]
 
-// 预设主题色
 const presetColors = [
   '#00A1D6', '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4',
   '#FFEAA7', '#DDA0DD', '#F38181', '#AA96DA', '#FCBAD3'
 ]
 
-// 屏蔽关键词输入
 const keywordInput = ref('')
 
-// 保存设置
 async function saveSettings() {
   await settingsStore.updateSettings(tempSettings.value)
   message.success('设置已保存')
 }
 
-// 重置设置
 function resetSettings() {
   settingsStore.resetSettings()
   tempSettings.value = { ...settingsStore.settings }
   message.info('已重置为默认设置')
 }
 
-// 添加屏蔽关键词
 function addBlockedKeyword() {
   const keyword = keywordInput.value.trim()
   if (keyword && !tempSettings.value.blockedKeywords.includes(keyword)) {
@@ -116,7 +104,6 @@ function addBlockedKeyword() {
   }
 }
 
-// 移除屏蔽关键词
 function removeBlockedKeyword(keyword: string) {
   const index = tempSettings.value.blockedKeywords.indexOf(keyword)
   if (index > -1) {
@@ -124,7 +111,6 @@ function removeBlockedKeyword(keyword: string) {
   }
 }
 
-// 处理键盘事件
 function handleKeydown(e: KeyboardEvent) {
   if (e.key === 'Enter') {
     addBlockedKeyword()
@@ -139,7 +125,6 @@ onMounted(async () => {
 
 <template>
   <NLayout class="options-layout min-h-screen bg-[var(--background-color)]">
-    <!-- 侧边栏 -->
     <NLayoutSider 
       bordered
       :collapsed="false"
@@ -166,10 +151,8 @@ onMounted(async () => {
       />
     </NLayoutSider>
     
-    <!-- 内容区域 -->
     <NLayoutContent class="p-6 overflow-y-auto">
       <div class="max-w-3xl mx-auto">
-        <!-- 操作按钮 -->
         <div class="flex justify-end gap-3 mb-6">
           <NButton @click="resetSettings">
             <NIcon class="mr-1"><ReloadOutlined /></NIcon>
@@ -181,14 +164,12 @@ onMounted(async () => {
           </NButton>
         </div>
         
-        <!-- 常规设置 -->
         <NCard v-if="activeKey === 'general'" class="mb-6">
           <template #header>
             <NH3 class="m-0">常规设置</NH3>
           </template>
           
           <div class="space-y-6">
-            <!-- 主题设置 -->
             <div class="setting-item">
               <div class="setting-label flex justify-between items-center mb-2">
                 <span class="font-medium">主题模式</span>
@@ -201,7 +182,6 @@ onMounted(async () => {
               />
             </div>
             
-            <!-- 主题色 -->
             <div class="setting-item">
               <div class="setting-label flex justify-between items-center mb-2">
                 <span class="font-medium">主题色</span>
@@ -224,7 +204,6 @@ onMounted(async () => {
               </div>
             </div>
             
-            <!-- 字体设置 -->
             <div class="setting-item">
               <div class="setting-label flex justify-between items-center mb-2">
                 <span class="font-medium">字体设置</span>
@@ -237,7 +216,6 @@ onMounted(async () => {
               />
             </div>
             
-            <!-- 显示密度 -->
             <div class="setting-item">
               <div class="setting-label flex justify-between items-center mb-2">
                 <span class="font-medium">显示密度</span>
@@ -252,7 +230,6 @@ onMounted(async () => {
             
             <NDivider />
             
-            <!-- 功能开关 -->
             <div class="setting-item">
               <div class="setting-label flex justify-between items-center">
                 <span class="font-medium">首页 UI 重构</span>
@@ -295,7 +272,6 @@ onMounted(async () => {
           </div>
         </NCard>
         
-        <!-- 推荐设置 -->
         <NCard v-if="activeKey === 'recommendation'" class="mb-6">
           <template #header>
             <NH3 class="m-0">推荐设置</NH3>
@@ -324,7 +300,6 @@ onMounted(async () => {
             
             <NDivider />
             
-            <!-- 屏蔽关键词 -->
             <div class="setting-item">
               <div class="setting-label flex justify-between items-center mb-2">
                 <span class="font-medium">屏蔽关键词</span>
@@ -363,7 +338,6 @@ onMounted(async () => {
             
             <NDivider />
             
-            <!-- 播放设置 -->
             <div class="setting-item">
               <div class="setting-label flex justify-between items-center">
                 <span class="font-medium">自动跳过片头</span>
@@ -386,7 +360,6 @@ onMounted(async () => {
           </div>
         </NCard>
         
-        <!-- 外观设置 -->
         <NCard v-if="activeKey === 'appearance'" class="mb-6">
           <template #header>
             <NH3 class="m-0">外观设置</NH3>
@@ -422,7 +395,6 @@ onMounted(async () => {
             
             <NDivider />
             
-            <!-- 通知设置 -->
             <div class="setting-item">
               <div class="setting-label flex justify-between items-center">
                 <span class="font-medium">通知抽屉</span>
@@ -435,7 +407,6 @@ onMounted(async () => {
           </div>
         </NCard>
         
-        <!-- 关于 -->
         <NCard v-if="activeKey === 'about'" class="mb-6">
           <template #header>
             <NH3 class="m-0">关于</NH3>
@@ -510,14 +481,5 @@ onMounted(async () => {
 
 :deep(.n-divider) {
   border-color: var(--border-color);
-}
-
-/* 预设颜色选择器 */
-.setting-item .w-8 {
-  transition: transform 0.2s ease;
-}
-
-.setting-item .w-8:hover {
-  transform: scale(1.1);
 }
 </style>

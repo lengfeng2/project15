@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { 
   NDrawer,
   NDrawerContent,
@@ -11,18 +11,14 @@ import {
   NButton,
   NIcon,
   NColorPicker,
-  NSlider,
-  NInputNumber,
   NDivider,
   NTag,
   useMessage
 } from 'naive-ui'
 import { 
   SettingOutlined, 
-  PaletteOutlined, 
-  LayoutOutlined, 
+  StarOutlined, 
   VideoCameraOutlined,
-  BellOutlined,
   InfoOutlined,
   CheckOutlined,
   ReloadOutlined
@@ -37,24 +33,20 @@ const message = useMessage()
 const showDrawer = ref(false)
 const activeTab = ref('general')
 
-// 临时设置状态（用于预览）
 const tempSettings = ref({ ...settingsStore.settings })
 
-// 主题选项
 const themeOptions = [
   { label: '浅色模式', value: 'light' },
   { label: '暗色模式', value: 'dark' },
   { label: '跟随系统', value: 'auto' }
 ]
 
-// 显示密度选项
 const densityOptions = [
   { label: '紧凑', value: 'compact' },
   { label: '舒适', value: 'comfortable' },
   { label: '宽松', value: 'spacious' }
 ]
 
-// 字体选项
 const fontOptions = [
   { label: '系统默认', value: 'system-ui, -apple-system, sans-serif' },
   { label: '微软雅黑', value: '"Microsoft YaHei", sans-serif' },
@@ -62,50 +54,34 @@ const fontOptions = [
   { label: '苹方', value: '"PingFang SC", sans-serif' }
 ]
 
-// 预设主题色
 const presetColors = [
-  '#00A1D6', // B站蓝
-  '#FF6B6B', // 珊瑚红
-  '#4ECDC4', // 青色
-  '#45B7D1', // 天蓝色
-  '#96CEB4', // 浅绿色
-  '#FFEAA7', // 浅黄色
-  '#DDA0DD', // 淡紫色
-  '#F38181', // 三文鱼色
-  '#AA96DA', // 薰衣草色
-  '#FCBAD3'  // 浅粉色
+  '#00A1D6', '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4',
+  '#FFEAA7', '#DDA0DD', '#F38181', '#AA96DA', '#FCBAD3'
 ]
 
-// 屏蔽关键词输入
 const keywordInput = ref('')
 
-// 打开设置面板
 function openPanel() {
-  // 同步当前设置到临时状态
   tempSettings.value = { ...settingsStore.settings }
   showDrawer.value = true
 }
 
-// 关闭设置面板
 function closePanel() {
   showDrawer.value = false
 }
 
-// 保存设置
 async function saveSettings() {
   await settingsStore.updateSettings(tempSettings.value)
   message.success('设置已保存')
   closePanel()
 }
 
-// 重置设置
 function resetSettings() {
   settingsStore.resetSettings()
   tempSettings.value = { ...settingsStore.settings }
   message.info('已重置为默认设置')
 }
 
-// 添加屏蔽关键词
 function addBlockedKeyword() {
   const keyword = keywordInput.value.trim()
   if (keyword && !tempSettings.value.blockedKeywords.includes(keyword)) {
@@ -114,7 +90,6 @@ function addBlockedKeyword() {
   }
 }
 
-// 移除屏蔽关键词
 function removeBlockedKeyword(keyword: string) {
   const index = tempSettings.value.blockedKeywords.indexOf(keyword)
   if (index > -1) {
@@ -122,32 +97,23 @@ function removeBlockedKeyword(keyword: string) {
   }
 }
 
-// 处理键盘事件
 function handleKeydown(e: KeyboardEvent) {
   if (e.key === 'Enter') {
     addBlockedKeyword()
   }
 }
 
-// 监听打开设置面板的事件
-function handleOpenEvent() {
-  openPanel()
-}
-
 onMounted(() => {
-  window.addEventListener('open-settings-panel', handleOpenEvent)
+  window.addEventListener('open-settings-panel', openPanel)
 })
 
 onUnmounted(() => {
-  window.removeEventListener('open-settings-panel', handleOpenEvent)
+  window.removeEventListener('open-settings-panel', openPanel)
 })
 </script>
 
 <template>
   <div class="settings-panel">
-    <!-- 设置按钮（通常由其他组件触发） -->
-    
-    <!-- 设置抽屉 -->
     <NDrawer
       v-model:show="showDrawer"
       placement="right"
@@ -155,7 +121,6 @@ onUnmounted(() => {
       :mask-closable="true"
     >
       <NDrawerContent title="设置面板" :closable="true">
-        <!-- 底部操作栏 -->
         <template #footer>
           <div class="footer-actions flex justify-end gap-3">
             <NButton @click="resetSettings">
@@ -169,9 +134,7 @@ onUnmounted(() => {
           </div>
         </template>
         
-        <!-- 标签页 -->
         <NTabs v-model:value="activeTab" type="line">
-          <!-- 常规设置 -->
           <NTabPane name="general" tab="常规设置">
             <template #tab>
               <span class="flex items-center">
@@ -181,7 +144,6 @@ onUnmounted(() => {
             </template>
             
             <div class="space-y-6">
-              <!-- 主题设置 -->
               <div class="setting-item">
                 <div class="setting-label flex justify-between items-center mb-2">
                   <span class="font-medium">主题模式</span>
@@ -194,7 +156,6 @@ onUnmounted(() => {
                 />
               </div>
               
-              <!-- 主题色 -->
               <div class="setting-item">
                 <div class="setting-label flex justify-between items-center mb-2">
                   <span class="font-medium">主题色</span>
@@ -217,7 +178,6 @@ onUnmounted(() => {
                 </div>
               </div>
               
-              <!-- 字体设置 -->
               <div class="setting-item">
                 <div class="setting-label flex justify-between items-center mb-2">
                   <span class="font-medium">字体设置</span>
@@ -230,7 +190,6 @@ onUnmounted(() => {
                 />
               </div>
               
-              <!-- 显示密度 -->
               <div class="setting-item">
                 <div class="setting-label flex justify-between items-center mb-2">
                   <span class="font-medium">显示密度</span>
@@ -245,7 +204,6 @@ onUnmounted(() => {
               
               <NDivider />
               
-              <!-- 功能开关 -->
               <div class="setting-item">
                 <div class="setting-label flex justify-between items-center">
                   <span class="font-medium">首页 UI 重构</span>
@@ -288,7 +246,6 @@ onUnmounted(() => {
             </div>
           </NTabPane>
           
-          <!-- 推荐设置 -->
           <NTabPane name="recommendation" tab="推荐设置">
             <template #tab>
               <span class="flex items-center">
@@ -320,7 +277,6 @@ onUnmounted(() => {
               
               <NDivider />
               
-              <!-- 屏蔽关键词 -->
               <div class="setting-item">
                 <div class="setting-label flex justify-between items-center mb-2">
                   <span class="font-medium">屏蔽关键词</span>
@@ -359,7 +315,6 @@ onUnmounted(() => {
               
               <NDivider />
               
-              <!-- 播放设置 -->
               <div class="setting-item">
                 <div class="setting-label flex justify-between items-center">
                   <span class="font-medium">自动跳过片头</span>
@@ -382,11 +337,10 @@ onUnmounted(() => {
             </div>
           </NTabPane>
           
-          <!-- 外观设置 -->
           <NTabPane name="appearance" tab="外观设置">
             <template #tab>
               <span class="flex items-center">
-                <NIcon class="mr-2"><PaletteOutlined /></NIcon>
+                <NIcon class="mr-2"><StarOutlined /></NIcon>
                 外观设置
               </span>
             </template>
@@ -421,7 +375,6 @@ onUnmounted(() => {
               
               <NDivider />
               
-              <!-- 通知设置 -->
               <div class="setting-item">
                 <div class="setting-label flex justify-between items-center">
                   <span class="font-medium">通知抽屉</span>
@@ -434,7 +387,6 @@ onUnmounted(() => {
             </div>
           </NTabPane>
           
-          <!-- 关于 -->
           <NTabPane name="about" tab="关于">
             <template #tab>
               <span class="flex items-center">
@@ -511,7 +463,6 @@ onUnmounted(() => {
   border-top: 1px solid var(--border-color);
 }
 
-/* 预设颜色选择器 */
 .setting-item .w-8 {
   transition: transform 0.2s ease;
 }

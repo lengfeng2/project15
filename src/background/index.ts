@@ -1,31 +1,32 @@
 import browser from 'webextension-polyfill'
 
-// 消息处理
-browser.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  // 处理来自内容脚本的消息
-  switch (request.type) {
+interface MessageRequest {
+  type: string
+  settings?: Record<string, any>
+}
+
+browser.runtime.onMessage.addListener((request: unknown, _sender, sendResponse) => {
+  const msg = request as MessageRequest
+  
+  switch (msg.type) {
     case 'GET_SETTINGS':
-      // 从存储中获取设置
       browser.storage.local.get().then((settings) => {
         sendResponse(settings)
       })
       return true
     
     case 'UPDATE_SETTINGS':
-      // 更新存储中的设置
-      browser.storage.local.set(request.settings).then(() => {
+      browser.storage.local.set(msg.settings || {}).then(() => {
         sendResponse({ success: true })
       })
       return true
     
     default:
-      return false
+      return true
   }
 })
 
-// 插件安装时的初始化
 browser.runtime.onInstalled.addListener(async () => {
-  // 设置默认配置
   const defaultSettings = {
     theme: 'light',
     primaryColor: '#00A1D6',

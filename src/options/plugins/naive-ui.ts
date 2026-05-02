@@ -7,13 +7,11 @@ import {
 } from 'naive-ui'
 import { useThemeStore } from '@/stores/theme'
 
-// 离散 API 配置
-let discreteApi: ReturnType<typeof createDiscreteApi> | null = null
+let discreteApi: any = null
 
 export function setupNaiveUI(app: App) {
   const themeStore = useThemeStore()
   
-  // 配置全局主题
   const configProviderProps: ConfigProviderProps = {
     theme: themeStore.isDark ? darkTheme : lightTheme,
     themeOverrides: {
@@ -26,13 +24,11 @@ export function setupNaiveUI(app: App) {
     }
   }
   
-  // 创建离散 API
   discreteApi = createDiscreteApi(
-    ['message', 'dialog', 'notification', 'loadingBar'],
+    ['message', 'dialog', 'notification', 'loadingBar', 'modal'],
     { configProviderProps }
   )
   
-  // 提供给应用
   app.provide('discreteApi', discreteApi)
   
   return discreteApi

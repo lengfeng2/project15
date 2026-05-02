@@ -6,16 +6,15 @@ import {
   NSwitch, 
   NTag, 
   useMessage,
-  NDivider,
-  NAvatar
+  NDivider
 } from 'naive-ui'
 import { 
   SettingOutlined, 
-  PaletteOutlined, 
-  MoonOutlined,
-  SunOutlined,
-  PlayCircleOutlined,
-  EyeOutlined
+  EyeOutlined,
+  ThunderboltOutlined,
+  StarOutlined,
+  ReloadOutlined,
+  BulbOutlined
 } from '@vicons/antd'
 import { useSettingsStore } from '@/stores/settings'
 import { useThemeStore } from '@/stores/theme'
@@ -25,33 +24,27 @@ const settingsStore = useSettingsStore()
 const themeStore = useThemeStore()
 const message = useMessage()
 
-const isEnabled = ref(true)
-
 onMounted(async () => {
   await settingsStore.initializeSettings()
 })
 
-// 打开设置页面
 function openSettings() {
   browser.runtime.openOptionsPage()
   window.close()
 }
 
-// 切换暗色模式
 function toggleDarkMode() {
   const newTheme = themeStore.isDark ? 'light' : 'dark'
   settingsStore.updateSettings({ theme: newTheme as 'light' | 'dark' | 'auto' })
-  message.success(`已切换到${newTheme === 'dark' ? '暗色' : '亮色'}模式`)
+  message.success('已切换到' + (newTheme === 'dark' ? '暗色' : '亮色') + '模式')
 }
 
-// 快速切换功能
 function quickToggleFeature(feature: keyof typeof settingsStore.settings, label: string) {
   const newValue = !settingsStore.settings[feature]
   settingsStore.updateSettings({ [feature]: newValue })
-  message.success(`${label}已${newValue ? '启用' : '禁用'}`)
+  message.success(label + '已' + (newValue ? '启用' : '禁用'))
 }
 
-// 刷新当前页面
 async function refreshPage() {
   try {
     const [tab] = await browser.tabs.query({ active: true, currentWindow: true })
@@ -67,7 +60,6 @@ async function refreshPage() {
 
 <template>
   <div class="popup-container min-h-[400px] bg-[var(--background-color)] text-[var(--text-color)]">
-    <!-- 头部 -->
     <div class="header flex items-center justify-between p-4 border-b border-[var(--border-color)]">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-lg bg-[var(--primary-color)] flex-center text-white font-bold text-lg">
@@ -85,14 +77,12 @@ async function refreshPage() {
       </NButton>
     </div>
     
-    <!-- 快速设置区域 -->
     <div class="quick-settings p-4 space-y-4">
-      <!-- 主题切换 -->
       <div class="theme-toggle flex items-center justify-between p-3 rounded-lg bg-[var(--card-background)] shadow-sm">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-full bg-opacity-20 flex-center" :style="{ backgroundColor: `rgba(var(--primary-color-rgb, 0, 161, 214), 0.1)` }">
+          <div class="w-10 h-10 rounded-full bg-opacity-20 flex-center" :style="{ backgroundColor: 'rgba(0, 161, 214, 0.1)' }">
             <NIcon :size="20" class="text-[var(--primary-color)]">
-              <component :is="themeStore.isDark ? MoonOutlined : SunOutlined" />
+              <component :is="themeStore.isDark ? 'BulbOutlined' : 'StarOutlined'" />
             </NIcon>
           </div>
           <div>
@@ -108,7 +98,6 @@ async function refreshPage() {
       
       <NDivider />
       
-      <!-- 功能开关 -->
       <div class="features-section">
         <h3 class="text-sm font-medium text-[var(--text-secondary)] mb-3">快速开关</h3>
         <div class="space-y-2">
@@ -128,7 +117,7 @@ async function refreshPage() {
           <div class="feature-item flex items-center justify-between p-3 rounded-lg hover:bg-[var(--card-background)] transition-colors">
             <div class="flex items-center gap-3">
               <NIcon :size="18" class="text-[var(--text-secondary)]">
-                <PaletteOutlined />
+                <StarOutlined />
               </NIcon>
               <span class="text-sm">卡片美化</span>
             </div>
@@ -141,7 +130,7 @@ async function refreshPage() {
           <div class="feature-item flex items-center justify-between p-3 rounded-lg hover:bg-[var(--card-background)] transition-colors">
             <div class="flex items-center gap-3">
               <NIcon :size="18" class="text-[var(--text-secondary)]">
-                <PlayCircleOutlined />
+                <ThunderboltOutlined />
               </NIcon>
               <span class="text-sm">推荐优化</span>
             </div>
@@ -155,7 +144,6 @@ async function refreshPage() {
       
       <NDivider />
       
-      <!-- 当前状态 -->
       <div class="status-section">
         <h3 class="text-sm font-medium text-[var(--text-secondary)] mb-3">当前状态</h3>
         <div class="flex flex-wrap gap-2">
@@ -181,27 +169,16 @@ async function refreshPage() {
       </div>
     </div>
     
-    <!-- 底部操作 -->
     <div class="footer p-4 border-t border-[var(--border-color)]">
       <NButton block type="primary" @click="refreshPage">
         <NIcon class="mr-2">
-          <RefreshOutlined />
+          <ReloadOutlined />
         </NIcon>
         刷新页面应用设置
       </NButton>
     </div>
   </div>
 </template>
-
-<script lang="ts">
-import { RefreshOutlined } from '@vicons/antd'
-
-export default {
-  components: {
-    RefreshOutlined
-  }
-}
-</script>
 
 <style scoped>
 .popup-container {

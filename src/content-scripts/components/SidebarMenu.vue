@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { NButton, NIcon, NTooltip } from 'naive-ui'
 import { 
   HomeOutlined, 
@@ -7,17 +7,15 @@ import {
   HistoryOutlined, 
   StarOutlined,
   ThunderboltOutlined,
-  RocketOutlined,
   TrophyOutlined,
   VideoCameraOutlined,
-  MusicOutlined,
   PictureOutlined,
-  GlobalOutlined,
   BookOutlined,
   BulbOutlined,
-  GamepadOutlined,
   CarOutlined,
-  HeartOutlined
+  HeartOutlined,
+  SoundOutlined,
+  PlayCircleOutlined
 } from '@vicons/antd'
 import { useSettingsStore } from '@/stores/settings'
 
@@ -26,7 +24,6 @@ const settingsStore = useSettingsStore()
 const isCollapsed = ref(false)
 const activeKey = ref('home')
 
-// 侧边栏菜单项
 const menuItems = computed(() => [
   {
     title: '首页',
@@ -53,7 +50,7 @@ const menuItems = computed(() => [
     url: 'https://www.bilibili.com/v/popular/rank/all'
   },
   {
-    type: 'divider'
+    type: 'divider' as const
   },
   {
     title: '番剧',
@@ -70,7 +67,7 @@ const menuItems = computed(() => [
   {
     title: '音乐',
     key: 'music',
-    icon: MusicOutlined,
+    icon: SoundOutlined,
     url: 'https://www.bilibili.com/v/music/'
   },
   {
@@ -82,7 +79,7 @@ const menuItems = computed(() => [
   {
     title: '游戏',
     key: 'game',
-    icon: GamepadOutlined,
+    icon: PlayCircleOutlined,
     url: 'https://www.bilibili.com/game/'
   },
   {
@@ -110,7 +107,7 @@ const menuItems = computed(() => [
     url: 'https://www.bilibili.com/v/car/'
   },
   {
-    type: 'divider'
+    type: 'divider' as const
   },
   {
     title: '历史记录',
@@ -126,12 +123,10 @@ const menuItems = computed(() => [
   }
 ])
 
-// 切换折叠状态
 function toggleCollapse() {
   isCollapsed.value = !isCollapsed.value
 }
 
-// 处理菜单项点击
 function handleMenuClick(item: any) {
   if (item.url) {
     activeKey.value = item.key
@@ -139,7 +134,6 @@ function handleMenuClick(item: any) {
   }
 }
 
-// 隐藏原始侧边栏
 function hideOriginalSidebar() {
   const selectors = [
     '.left-container',
@@ -165,7 +159,6 @@ onMounted(() => {
     class="sidebar-menu fixed left-0 top-14 bottom-0 bg-[var(--card-background)] shadow-lg z-40 transition-all duration-300 flex flex-col"
     :class="{ 'w-56': !isCollapsed, 'w-16': isCollapsed }"
   >
-    <!-- 折叠按钮 -->
     <div class="flex justify-end p-3 border-b border-[var(--border-color)]">
       <NButton quaternary circle size="small" @click="toggleCollapse">
         <NIcon :size="16">
@@ -174,16 +167,13 @@ onMounted(() => {
       </NButton>
     </div>
     
-    <!-- 菜单列表 -->
     <nav class="flex-1 overflow-y-auto p-2">
       <div v-for="item in menuItems" :key="item.key || item.type">
-        <!-- 分割线 -->
         <div 
           v-if="item.type === 'divider'" 
           class="my-2 border-t border-[var(--border-color)]"
         />
         
-        <!-- 菜单项 -->
         <template v-else>
           <NTooltip 
             v-if="isCollapsed" 
@@ -226,7 +216,6 @@ onMounted(() => {
       </div>
     </nav>
     
-    <!-- 底部信息 -->
     <div class="p-3 border-t border-[var(--border-color)]">
       <div v-if="!isCollapsed" class="text-xs text-[var(--text-secondary)] text-center">
         Bilibili 优化插件 v1.0.0
@@ -259,7 +248,6 @@ export default {
   background-color: rgba(var(--primary-color-rgb, 0, 161, 214), 0.05);
 }
 
-/* 滚动条样式 */
 ::-webkit-scrollbar {
   width: 4px;
 }
