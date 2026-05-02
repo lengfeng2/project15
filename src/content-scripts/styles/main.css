@@ -1,0 +1,135 @@
+/* 全局样式重置和基础设置 */
+:root {
+  --primary-color: #00A1D6;
+  --primary-hover: #008EB0;
+  --background-color: #FFFFFF;
+  --text-color: #18191C;
+  --text-secondary: #61666D;
+  --border-color: #E3E5E7;
+  --card-background: #FFFFFF;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  --transition: 0.3s ease;
+}
+
+.dark-mode {
+  --background-color: #18191C;
+  --text-color: #E3E5E7;
+  --text-secondary: #9499A0;
+  --border-color: #373A40;
+  --card-background: #25272C;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-family, system-ui, -apple-system, sans-serif);
+  background-color: var(--background-color);
+  color: var(--text-color);
+  line-height: 1.6;
+  transition: background-color var(--transition), color var(--transition);
+}
+
+/* 滚动条美化 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--border-color);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--text-secondary);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-color);
+}
+
+/* 基础卡片样式 */
+.base-card {
+  background: var(--card-background);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.base-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+}
+
+/* 按钮样式 */
+.btn-primary {
+  background-color: var(--primary-color);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color var(--transition);
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-hover);
+}
+
+/* 动画 */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.fade-in {
+  animation: fadeIn 0.3s ease forwards;
+}
+
+/* 响应式布局 */
+@media (max-width: 768px) {
+  :root {
+    --density-padding: 8px;
+    --density-gap: 8px;
+  }
+}
+
+/* 隐藏 Bilibili 原始元素的工具类 */
+.bili-hide {
+  display: none !important;
+}
+
+.bili-opacity {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}

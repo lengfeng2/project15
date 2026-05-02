@@ -1,0 +1,62 @@
+/* Options 页面全局样式 */
+:root {
+  --primary-color: #00A1D6;
+  --primary-hover: #008EB0;
+  --background-color: #F5F7FA;
+  --text-color: #18191C;
+  --text-secondary: #61666D;
+  --border-color: #E3E5E7;
+  --card-background: #FFFFFF;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  --transition: 0.3s ease;
+}
+
+.dark-mode {
+  --background-color: #0F1012;
+  --text-color: #E3E5E7;
+  --text-secondary: #9499A0;
+  --border-color: #373A40;
+  --card-background: #25272C;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-family, system-ui, -apple-system, sans-serif);
+  background-color: var(--background-color);
+  color: var(--text-color);
+  line-height: 1.6;
+  transition: background-color var(--transition), color var(--transition);
+}
+
+/* 基础工具类 */
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 滚动条美化 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--border-color);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--text-secondary);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-color);
+}
