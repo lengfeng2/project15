@@ -1,0 +1,50 @@
+{
+  "manifest_version": 3,
+  "name": "Bilibili 体验优化插件",
+  "version": "1.0.0",
+  "description": "优化 Bilibili 网页体验，包括 UI 重构、主题设置、推荐流优化等功能",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://www.bilibili.com/*",
+    "https://bilibili.com/*"
+  ],
+  "action": {
+    "default_popup": "popup/index.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background/index.ts"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.bilibili.com/",
+        "https://www.bilibili.com/video/*",
+        "https://www.bilibili.com/anime/*",
+        "https://www.bilibili.com/bangumi/*"
+      ],
+      "js": ["content-scripts/index.ts"],
+      "run_at": "document_idle"
+    }
+  ],
+  "options_page": "options/index.html",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["styles/*", "components/*"],
+      "matches": ["https://www.bilibili.com/*"]
+    }
+  ]
+}
